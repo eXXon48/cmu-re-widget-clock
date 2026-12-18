@@ -39,7 +39,7 @@ function check(name, fn) { fn(); checks++; console.log("PASS: " + name); }
 check("renders the label, time and date", function () {
   var w = load(new Date(2026, 11, 18, 15, 24).getTime());
   w.impl.show();
-  assert.strictEqual(by(w.root, "TodayLabel").textContent.indexOf("Today") >= 0, true);
+  assert.strictEqual(by(w.root, "TodayLabel").innerHTML.indexOf("Today") >= 0, true);
   assert.strictEqual(by(w.root, "TodayTime").textContent, "15:24");
   assert.strictEqual(by(w.root, "TodayTime").style.fontSize, "52px");
   assert.strictEqual(by(w.root, "TodayDate").textContent, "Fri, 18 Dec");
