@@ -1,0 +1,11 @@
+name: cmu-re-widget-clock
+version: 0.1.0
+targetCMU: "74.00.324A"
+category: Skins
+description: "Home screen widget with the time and date"
+depends: "revised-home (>= 2)"
+home:
+  - id: today
+    title: "Today"
+    sizes: [small]
+    main: ui/today.js
