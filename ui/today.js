@@ -9,6 +9,19 @@
     '<path d="M12 7v5l3 3"/></svg>';
 
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  // The HMI's time: MMUI sends it as local time, zone and daylight saving included (the Linux clock
+  // runs in UTC). null = the HMI has no time yet.
+  function hmiDate() {
+    var ms = 0;
+    try { ms = window.framework.common.getCurrentTime(); } catch (e) {}
+    return ms > 0 ? new Date(ms) : null;
+  }
+  // hours and minutes in the format set in the HMI: "12hrs" or "24hrs"
+  function clockText(d) {
+    var h = d.getHours(), fmt = "";
+    try { fmt = window.framework.localize.getTimeFormat(); } catch (e) {}
+    return (fmt === "12hrs" ? h % 12 || 12 : pad(h)) + ":" + pad(d.getMinutes());
+  }
   function div(root, className, css) {
     var e = document.createElement("div");
     e.className = className;
@@ -20,9 +33,9 @@
   // the host calls show and hide without the mount, so the one mounted copy lives here
   var time = null, date = null, timer = null;
   function tick() {
-    var d = new Date();
-    time.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
-    date.textContent = DAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()];
+    var d = hmiDate();
+    time.textContent = d ? clockText(d) : "";
+    date.textContent = d ? DAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()] : "";
     timer = setTimeout(tick, TICK_MS);
   }
   function stop() { if (timer !== null) { clearTimeout(timer); timer = null; } }

@@ -1,4 +1,4 @@
-// Unit test of the Today widget: a stub DOM and fake Date and timers. Run: node test/today.js
+// Unit test of the Today widget: a stub DOM, HMI clock and timers. Run: node test/today.js
 var assert = require("assert"), fs = require("fs"), path = require("path"), vm = require("vm");
 
 function el(tag) {
@@ -11,12 +11,10 @@ function by(root, cls) { return all(root).filter(function (x) { return x.classNa
 
 // 2026-12-18 is a Friday
 function load(now) {
-  var impls = {}, timers = {}, seq = 0, t = { now: now };
-  function FakeDate() { return new RealDate(t.now); }
-  var RealDate = Date;
+  var impls = {}, timers = {}, seq = 0, t = { now: now, fmt: "24hrs" };
   var ctx = {
     document: { createElement: el },
-    Date: FakeDate,
+    framework: { common: { getCurrentTime: function () { return t.now; } }, localize: { getTimeFormat: function () { return t.fmt; } } },
     setTimeout: function (fn, ms) { timers[++seq] = { fn: fn, ms: ms }; return seq; },
     clearTimeout: function (id) { delete timers[id]; },
     RevisedHMI: { home: function (k, impl) { impls[k] = impl; } }
@@ -63,6 +61,22 @@ check("hide stops the timer; show starts it again", function () {
   w.impl.show(); w.impl.show();
   assert.strictEqual(Object.keys(w.timers).length, 1, "no second timer");
   w.impl.hide();
+});
+
+check("the 12-hour format of the HMI", function () {
+  [[0, "12:05"], [9, "9:05"], [12, "12:05"], [15, "3:05"]].forEach(function (c) {
+    var w = load(new Date(2026, 11, 18, c[0], 5).getTime());
+    w.t.fmt = "12hrs";
+    w.impl.show();
+    assert.strictEqual(by(w.root, "TodayTime").textContent, c[1]);
+  });
+});
+
+check("empty until the HMI has a time, never the Linux clock", function () {
+  var w = load(0);
+  w.impl.show();
+  assert.strictEqual(by(w.root, "TodayTime").textContent, "");
+  assert.strictEqual(by(w.root, "TodayDate").textContent, "");
 });
 
 check("press does nothing", function () {
